@@ -46,7 +46,7 @@ Reese84 的传感器技术可以追溯到 Imperva 收购的 Distil Networks。�
 
 这篇会把链路和参数构造尽量讲细，也会明确哪些已经逐字节证明、哪些仍然由原始传感器计算。**不把“跑出一个 Token”包装成“所有风控都结束了”，也不把“PoW 已纯算”扩大成“完整 p 已 100% 脱离 JS”。**
 
-> 仅用于自有站点或明确授权的测试环境。本文只做低频、只读的协议验证，不提供可直接复用的会话 Token，也不以高并发扫描目标站点。
+> 仅用于自有站点或明确授权的测试环境。本文只做低频、只读的协议验证，不提供可直接复用的会话 Token，也不以高并发扫描目标站点。文中的浏览器平台、版本、屏幕尺寸、GPU/WebGL 等参考设备信息均做脱敏，不公开真实本机指纹。
 
 ---
 
@@ -177,16 +177,16 @@ Body: {
 ```http
 GET / HTTP/2
 Host: join.pokemon.com
-User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36
+User-Agent: Mozilla/5.0 (<桌面平台>) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/<主版本>.0.0.0 Safari/537.36
 Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8
-Accept-Language: en-US,en;q=0.9
-Sec-CH-UA: "Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"
+Accept-Language: <首选语言>,*;q=0.9
+Sec-CH-UA: "<浏览器品牌>";v="<主版本>", "Chromium";v="<主版本>", "Not_A Brand";v="<次版本>"
 Sec-CH-UA-Mobile: ?0
-Sec-CH-UA-Platform: "macOS"
+Sec-CH-UA-Platform: "<桌面平台>"
 Upgrade-Insecure-Requests: 1
 ```
 
-版本号只是示例。真正重要的是 UA、Client Hints、JS Profile 和 TLS 都描述同一个浏览器，而不是永远写死 Chrome 131。
+品牌、主版本、平台和语言均做脱敏。真正重要的是 UA、Client Hints、JS Profile 和 TLS 都描述同一个浏览器，而不是公开或固定某一台参考机器的身份。
 
 ### 3.2 会话 Cookie 链
 
@@ -674,16 +674,16 @@ document.visibilityState
 document.hasFocus()
 ```
 
-典型桌面 Profile 可以让：
+一种常见的桌面 Profile 形状如下，具体像素值用 `W/H` 脱敏：
 
 ```text
-screen = 1920 × 1080
-avail  = 1920 × 1055
-inner  = 1920 × 953
-DPR    = 1
+screen = <W> × <H>
+avail  = <W> × <H - 系统栏高度>
+inner  = <W> × <H - 系统栏与浏览器栏高度>
+DPR    = <设备像素比>
 ```
 
-但具体值必须与真实参考环境一致。不要无依据地给所有站都套同一组窗口尺寸。
+例如应满足 `H > availHeight > innerHeight`，而不是把三组值都填成同一个分辨率。具体值必须与真实参考环境一致，也不要无依据地给所有站都套同一组窗口尺寸。
 
 ### 10.3 Canvas 2D
 
@@ -710,7 +710,7 @@ DPR    = 1
 - `getContextAttributes()`；
 - `getShaderPrecisionFormat()`。
 
-这里最容易出现跨平台矛盾：UA 说 macOS，WebGL 却报 Windows NVIDIA；或者 UA 是 Chrome，WebGL 扩展列表却像 Safari。
+这里最容易出现跨平台矛盾：UA 声称是桌面平台 A，WebGL 却报另一个操作系统上的独显；或者 UA 是 Chromium 系浏览器，WebGL 扩展列表却像 Safari。具体操作系统、CPU/GPU 厂商、型号和渲染器字符串均属于参考设备指纹，本文不公开。
 
 ### 10.5 Audio、时间和其他宿主特征
 
